@@ -72,13 +72,12 @@ const SignIn = ({
     if (!validateForm()) return;
     setIsSubmitting(true);
     try {
-      const response = await api.post("/auth/login", {
+      const {data:response} = await api.post("/auth/login", {
         email: formData.email,
         password: formData.password,
       });
     
       setUser(response.data);
-      console.log("response.data",response.data)
       setSearchParams({});
       navigate("/dashboard");
     } catch (err: any) {

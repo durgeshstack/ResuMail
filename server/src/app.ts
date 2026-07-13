@@ -39,23 +39,23 @@ app.use("/api/auth",authRoute);
 
 app.use(errorMiddleware);
 
-async function test(){
-// const filePath = path.join(__dirname, 'Durgesh_Backend.pdf');
-// const fileBuffer = fs.readFileSync(filePath);
-// const text  = await extractTextFromPdf(fileBuffer);
-// const link = await extractLinksFromPdf(fileBuffer);
+// async function test(){
+// // const filePath = path.join(__dirname, 'Durgesh_Backend.pdf');
+// // const fileBuffer = fs.readFileSync(filePath);
+// // const text  = await extractTextFromPdf(fileBuffer);
+// // const link = await extractLinksFromPdf(fileBuffer);
 
-// const payload = {text,link};
+// // const payload = {text,link};
 
-// const result = await generateEmailTemplate(payload,"backend_developer")
+// // const result = await generateEmailTemplate(payload,"backend_developer")
 
-// const result = await fetchLinkedInJobs("https://www.linkedin.com/in/mr-durgesh-kumar");
-// Pass the parameters cleanly
-console.log("Searching for fresh hiring posts from today...");
-    const hiringPosts = await fetchPost("Backend Engineer", "Jaipur");
+// // const result = await fetchLinkedInJobs("https://www.linkedin.com/in/mr-durgesh-kumar");
+// // Pass the parameters cleanly
+// console.log("Searching for fresh hiring posts from today...");
+//     const hiringPosts = await fetchPost("Backend Engineer", "Jaipur");
     
-    console.log(`Found ${hiringPosts.length} matches:`, hiringPosts);
-}
+//     console.log(`Found ${hiringPosts.length} matches:`, hiringPosts);
+// }
 
-test()
+// test()
 export { app };

@@ -5,12 +5,14 @@ import DashBoardHeader from "./DashBoardHeader";
 import { useSearchParams } from "react-router-dom";
 import SendEmail from "../menus/SendEmail";
 import EmailSetting from "../menus/EmailSetting";
-import Profile from "../menus/Profile";
+import Profile from "../menus/profile/Profile";
+import TemplateList from "../menus/template/TemplateList";
 
 const MenuMap = {
   "send-job-email": SendEmail,
   "email-settings": EmailSetting,
-  "profile": Profile
+  "profile": Profile,
+  "email-templates":TemplateList
 };
 
 type MenuType = keyof typeof MenuMap;

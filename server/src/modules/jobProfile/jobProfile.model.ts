@@ -9,7 +9,9 @@ interface IJobProfile extends Document {
   targetRoles: string[];
   links?: string[];
   skills: string[];
+  isActive: boolean;
   updatedAt: Date;
+
   createdAt: Date;
 }
 
@@ -17,6 +19,7 @@ const jobProfileSchema = new Schema<IJobProfile>(
   {
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     resumeUrl: { type: String, required: true },
+    isActive: { type: Boolean, default: true },
     resumeText: { type: String },
     links: [{ type: String, required: false }],
     targetRoles: [{ type: String, required: true }],

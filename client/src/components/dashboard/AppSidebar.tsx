@@ -29,6 +29,11 @@ const AppSidebar = () => {
       key: "profile",
     },
     {
+      title: "Email Templates",
+      icon: Mail,
+      key: "email-templates",
+    },
+    {
       title: "Email Setting",
       icon: Mail,
       key: "email-settings",
