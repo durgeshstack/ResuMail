@@ -51,7 +51,7 @@ export function ConfirmDialog({
               onConfirm();
             }}
             disabled={isLoading}
-            className={buttonVariants({ variant })}
+            variant={variant}
           >
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {confirmText}

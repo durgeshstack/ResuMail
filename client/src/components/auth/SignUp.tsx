@@ -76,7 +76,7 @@ const SignUp = ({
     setErrors(currentErrors);
     return Object.keys(currentErrors).length === 0;
   };
-  const handleSubmit = async (e: React.ChangeEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
 

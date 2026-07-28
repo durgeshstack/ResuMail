@@ -2,6 +2,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IEmailTemplate extends Document {
   userId: mongoose.Types.ObjectId;
+  profileId: mongoose.Types.ObjectId;
   associatedRole: string; 
   subject: string;      
   body: string;           
@@ -12,6 +13,7 @@ export interface IEmailTemplate extends Document {
 
 const EmailTemplateSchema = new Schema<IEmailTemplate>({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  profileId: { type: Schema.Types.ObjectId, ref: 'JobProfile', required: true },
   associatedRole: { type: String, required: true },
   subject: { type: String, required: true },
   body: { type: String, required: true },

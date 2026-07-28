@@ -63,7 +63,7 @@ export async function extractLinksFromDocx(fileBuffer: Buffer): Promise<string[]
 
 
 
-export async function extractLinksFromPdf(fileBuffer: Buffer): Promise<string[]> {
+export async function extractLinksFromPdf(fileBuffer: Buffer, extractedText?: string): Promise<string[]> {
   const links: string[] = [];
 
   try {
@@ -87,17 +87,14 @@ export async function extractLinksFromPdf(fileBuffer: Buffer): Promise<string[]>
 
   try {
     // Strategy 2: Raw Text Scan Fallback (Catches plain text links like "linkedin.com/in/...")
-    const parse = (pdfParse as any).default || pdfParse;
-    const pdfData = await parse(fileBuffer);
-    
-    // Regex matching standard URLs
-    const urlRegex = /(https?:\/\/[^\s]+|(?:www\.)?linkedin\.com\/in\/[^\s]+|(?:www\.)?github\.com\/[^\s]+)/gi;
-    let match;
-    while ((match = urlRegex.exec(pdfData.text)) !== null) {
-      let url = match[1];
-      // Quick formatting cleanup if they omitted https://
-      if (!url.startsWith('http')) url = 'https://' + url; 
-      links.push(url);
+    if (extractedText) {
+      const urlRegex = /(https?:\/\/[^\s]+|(?:www\.)?linkedin\.com\/in\/[^\s]+|(?:www\.)?github\.com\/[^\s]+)/gi;
+      let match;
+      while ((match = urlRegex.exec(extractedText)) !== null) {
+        let url = match[1];
+        if (!url.startsWith('http')) url = 'https://' + url; 
+        links.push(url);
+      }
     }
   } catch (e) {
     console.error("Text scan fallback failed:", e);

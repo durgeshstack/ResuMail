@@ -67,7 +67,7 @@ const SignIn = ({
     setErrors(currentErrors);
     return Object.keys(currentErrors).length === 0;
   };
-  const handleSubmit = async (e: React.ChangeEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
     setIsSubmitting(true);
@@ -76,8 +76,7 @@ const SignIn = ({
         email: formData.email,
         password: formData.password,
       });
-    
-      setUser(response.data);
+      setUser(response.data.user);
       setSearchParams({});
       navigate("/dashboard");
     } catch (err: any) {

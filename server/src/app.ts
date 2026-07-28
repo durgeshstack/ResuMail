@@ -1,13 +1,19 @@
 import express from 'express';
 import cors from 'cors';
 import { errorMiddleware } from './middleware/error.middleware.js';
-import authRoute from "../src/modules/auth/auth.routes.js"
+
 import cookieParser from "cookie-parser";
 import env from './config/env.js';
 
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+
+import authRoute from "../src/modules/auth/auth.routes.js"
+import profileRoute from '../src/modules/jobProfile/jobProfile.route.js'
+import emailRoute from '../src/modules/email/email.route.js'
+import emailCredentialRoute from '../src/modules/emailCredential/emailCredential.route.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,6 +26,7 @@ const app = express();
 
 
 app.use(express.json());
+app.use(express.static(path.join(process.cwd(), 'public')));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
@@ -27,7 +34,7 @@ app.use(
   cors({
     origin: env.FRONTEND_URL!,
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
@@ -36,6 +43,9 @@ app.get('/health', (req, res) => {
 });
 
 app.use("/api/auth",authRoute);
+app.use("/api/profiles",profileRoute);
+app.use("/api/emails",emailRoute);
+app.use("/api/email-credentials", emailCredentialRoute);
 
 app.use(errorMiddleware);
 

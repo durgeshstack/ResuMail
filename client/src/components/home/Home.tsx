@@ -15,9 +15,11 @@ const Home = () => {
     return <AuthPages initialMode={authMode} />;
   }
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans antialiased selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50 font-sans antialiased selection:bg-indigo-500 selection:text-white scroll-smooth">
       <Header />
-      <LandingPage />
+      <main>
+        <LandingPage />
+      </main>
       <Footer />
     </div>
   );

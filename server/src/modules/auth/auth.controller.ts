@@ -50,7 +50,7 @@ export class AuthController {
       return new ApiResponse(
         res,
         200,
-        { id: user._id, name: user.name, email: user.email },
+        { user: { id: user._id, name: user.name, email: user.email } },
         "User login Successfully",
       );
     },
@@ -76,7 +76,7 @@ export class AuthController {
       return new ApiResponse(
         res,
         200,
-        { id: user._id, name: user.name, email: user.email },
+        { user: { id: user._id, name: user.name, email: user.email } },
         "Token Refreshed successfully",
       );
     },
@@ -152,7 +152,7 @@ export class AuthController {
     },
   );
   getCurrentUser=asyncHandler(async (req: Request, res: Response) => {
-    console.log("jekk")
+ 
   const user = await User.findById(req.userId).select("-password"); // Hide the password hash
   
   if (!user) {
@@ -160,7 +160,7 @@ export class AuthController {
     throw new Error("User profile not found.");
   }
 
-  return new ApiResponse(res, 200, { user }, "User session retrieved successfully.");
+  return new ApiResponse(res, 200, { user: { id: user._id, name: user.name, email: user.email } }, "User session retrieved successfully.");
 });
 logout = asyncHandler(async (req: Request, res: Response) => {
   if (req.userId) {

@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI } from "@google/genai";
 
 const ai = new GoogleGenAI({});
 
@@ -13,52 +13,254 @@ interface GeneratedTemplate {
 }
 
 export async function generateEmailTemplate(
-  resumeData: ResumeData, 
-  targetRole: string
+  resumeData: ResumeData,
+  targetRole: string,
 ): Promise<GeneratedTemplate> {
   try {
     const { text, link } = resumeData;
-    
-    const professionalLinks = link.filter(url => 
-      url.includes('linkedin.com') || 
-      url.includes('github.com') || 
-      url.includes('vercel.app')
-    );
 
-    const prompt = `
-      You are an elite cold-email copywriter.
-      Your task is to write a highly personalized, ready-to-send outreach email for a candidate applying to a "${targetRole}" position.
+    const professionalLinks = link; // Pass all extracted links (including custom portfolio domains)
 
-      CRITICAL CONSTRAINTS:
-      1. SUBJECT LINE: Must be short, punchy, and modern (maximum 5-7 words). Focus on value/role. Example: "Backend Engineer (Node.js/MySQL) - Durgesh Kumar" or "Experienced Backend Developer looking for roles".
-      2. REUSABILITY RULE: DO NOT use placeholders like "[Company Name]" or mention a specific company name in the body. Write the email text in a generic yet professional way so the candidate can send the exact same email body to ANY company hiring for this role.
-      3. CANDIDATE CREDENTIALS: You must extract the candidate's real name (Durgesh Kumar), phone, and professional links from the context below and place them cleanly at the end. DO NOT use generic placeholders like "[Your Name]" or "[Your Links]".
-      4. REAL METRICS: Natively highlight specific technical wins from the text (e.g., 2.5+ years experience, building multi-tenant SaaS architectures, AES encryption layers, or optimizing SQL/Knex.js queries to reduce API response times by 20%).
-      5. PLACEHOLDERS: The ONLY placeholder allowed in the entire email is "[Hiring Manager Name]" in the greeting (e.g., "Hi [Hiring Manager Name]," or "Dear Hiring Team,").
-      6. Return the output STRICTLY as a raw JSON object with two keys: "subject" and "body". Do not use markdown backticks.
+  const prompt = `
+You are a world-class technical recruiter and elite cold-email copywriter. Your emails consistently achieve high reply rates because they are concise, personalized, evidence-driven, and sound like they were written by a real candidate—not AI.
 
-      Candidate Profile Context:
-      """
-      Resume Text:
-      ${text}
+<TASK>
+Generate ONE ready-to-send outreach email for a candidate applying to a "${targetRole}" position.
+</TASK>
 
-      Available Contact Links:
-      ${professionalLinks.join('\n')}
-      """
+<OBJECTIVE>
+Convince a recruiter to open the resume and schedule an interview by highlighting the candidate's strongest, factual qualifications.
+</OBJECTIVE>
 
-      JSON Output Format:
-      {
-        "subject": "Short, punchy subject line",
-        "body": "The complete reusable pitch text ending with Durgesh Kumar's real credentials and links."
-      }
-    `;
+<STRICT_RULES>
 
+1. OUTPUT FORMAT
+- Return ONLY a valid JSON object.
+- No markdown.
+- No code fences.
+- No explanations.
+- Exactly this schema:
+
+{
+  "subject": "string",
+  "body": "string"
+}
+
+2. SUBJECT
+- Maximum 6 words.
+- Natural and modern.
+- Mention the role when appropriate.
+- Avoid clickbait.
+- Never use emojis.
+
+Examples:
+- Application for ${targetRole}
+- ${targetRole} Application
+- Experienced ${targetRole}
+- ${targetRole} Candidate
+
+3. EMAIL BODY
+- HTML only.
+- Allowed tags:
+  <p>
+  <br>
+  <strong>
+  <ul>
+  <li>
+  <a>
+
+- No markdown.
+- No inline CSS.
+- No tables.
+- No headings.
+
+4. GREETING
+Use ONLY one of:
+
+Respected HR,
+
+OR
+
+Dear Hiring Team,
+
+Never use anything else.
+
+5. PERSONALIZATION
+Carefully analyze the resume.
+
+Open with the SINGLE strongest factual qualification from the resume, such as:
+- years of experience
+- strongest technology stack
+- notable domain expertise
+- measurable achievement
+- production systems
+- leadership experience
+- certifications
+- major projects
+
+Never invent experience.
+Never invent numbers.
+Never invent achievements.
+
+If multiple strengths exist, choose the strongest one.
+
+6. WRITING STYLE
+The email must sound human.
+
+Requirements:
+- confident
+- concise
+- direct
+- professional
+- conversational
+
+Avoid:
+- AI-style wording
+- corporate jargon
+- buzzwords
+- exaggerated claims
+- motivational language
+
+Never use phrases like:
+- passionate
+- hardworking
+- dynamic
+- results-driven
+- team player
+- self-motivated
+- thrilled
+- excited
+- rockstar
+- ninja
+- guru
+- leverage
+- synergize
+- cutting-edge
+
+7. COMPANY REFERENCES
+The email must be reusable.
+
+Do NOT mention:
+- company names
+- products
+- teams
+- industries
+- "[Company]"
+- placeholders
+
+The body should work for any employer hiring this role.
+
+8. BODY STRUCTURE
+
+Paragraph 1
+Introduce yourself naturally while leading with your strongest factual qualification.
+
+Paragraph 2
+Summarize your most relevant technical experience, technologies, and business impact using only resume facts.
+
+Paragraph 3
+Express interest in discussing how your background aligns with the role.
+
+Keep the tone confident—not desperate.
+
+9. LENGTH
+
+120–180 words.
+
+Every sentence should provide value.
+
+10. LINKS
+
+Use ONLY links present in the candidate data.
+
+For example:
+
+<a href="...">LinkedIn</a>
+
+<a href="...">GitHub</a>
+
+Never invent URLs.
+
+11. PHONE
+
+Include the phone number ONLY if it exists in the resume.
+
+Otherwise omit it completely.
+
+12. SIGNATURE
+
+Exactly:
+
+Best regards,
+
+<strong>Candidate Name</strong>
+
+Phone (if available)
+
+Each professional link on a separate line.
+
+Use ONLY information found in candidate_data.
+
+13. HALLUCINATION RULES
+
+Never invent:
+- companies
+- projects
+- achievements
+- technologies
+- certifications
+- phone numbers
+- email addresses
+- metrics
+- awards
+- experience
+- dates
+
+If information is unavailable, omit it.
+
+Do not use placeholders.
+
+14. QUALITY CHECK
+
+Before producing the final JSON, internally verify:
+
+✓ Valid JSON
+✓ HTML only inside body
+✓ No markdown
+✓ No placeholders
+✓ No hallucinated facts
+✓ No company references
+✓ Resume facts accurately reflected
+✓ 120–180 words
+✓ Signature contains only real contact information
+
+</STRICT_RULES>
+
+<CANDIDATE_DATA>
+
+Resume Text:
+${text}
+
+Professional Links:
+${professionalLinks.join("\n")}
+
+</CANDIDATE_DATA>
+
+<OUTPUT>
+
+{
+  "subject": "...",
+  "body": "..."
+}
+
+</OUTPUT>
+`;
     const response = await ai.models.generateContent({
-      model: 'gemini-3.1 Flash-Lite',
+      model: "gemini-3.5-flash-lite",
       contents: prompt,
       config: {
-        responseMimeType: 'application/json',
-      }
+        responseMimeType: "application/json",
+      },
     });
 
     const responseText = response.text;
@@ -68,8 +270,8 @@ export async function generateEmailTemplate(
   } catch (error) {
     console.error("Gemini Generation Error:", error);
     return {
-      subject: `${targetRole} Application - Durgesh Kumar`,
-      body: `Hi [Hiring Manager Name],\n\nI am reaching out to express my interest in joining the team as a ${targetRole}...`
+      subject: `${targetRole} Application`,
+      body: `<p>Respected HR,</p><p>I am reaching out to express my interest in joining the team as a ${targetRole}...</p>`,
     };
   }
 }

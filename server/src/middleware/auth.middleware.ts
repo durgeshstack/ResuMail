@@ -32,8 +32,6 @@ export const protect = asyncHandler(async (req: Request, res: Response, next: Ne
    
     next();
   } catch (error) {
-   
-    res.status(401);
-    throw new Error("Not authorized, token verification failed or expired.");
+    throw new ApiError(401, "Not authorized, token verification failed or expired.");
   }
 });

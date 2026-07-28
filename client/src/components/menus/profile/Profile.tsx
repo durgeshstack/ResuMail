@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
+import { api } from "@/api/axiosInstance";
 import {
   Plus,
   Trash2,
@@ -21,7 +22,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DataTable, type ColumnDef } from "@/components/ui/DataTable";
-import { ConfirmDialog, type ConfirmDialogProps } from "@/components/ui/ConfirmDialog"; // Adjust your import path
+import {
+  ConfirmDialog,
+  type ConfirmDialogProps,
+} from "@/components/ui/ConfirmDialog"; // Adjust your import path
 
 import { ProfileForm } from "./ProfileForm";
 
@@ -30,14 +34,17 @@ interface IJobProfile {
   _id: string;
   userId: string;
   resumeUrl: string;
-  targetRoles: string[];
+  targetRoles: string;
   skills: string[];
+  isActive: boolean;
   updatedAt: Date;
 }
 
 export default function Profile() {
   const [searchParams, setSearchParams] = useSearchParams();
-const [dialogConfig, setDialogConfig] = useState<ConfirmDialogProps & { itemId?: string } | null>(null);
+  const [dialogConfig, setDialogConfig] = useState<
+    (ConfirmDialogProps & { itemId?: string }) | null
+  >(null);
   const currentPage = Number(searchParams.get("page")) || 1;
   const pageSize = Number(searchParams.get("size")) || 10;
   const currentQuery = searchParams.get("q") || "";
@@ -62,65 +69,62 @@ const [dialogConfig, setDialogConfig] = useState<ConfirmDialogProps & { itemId?:
     setIsFormOpen(true);
   };
 
- const handleDeleteClick = (item: IJobProfile) => {
-  setDialogConfig({
-    isOpen: true,
-    itemId: item._id,
-    title: "Delete Profile",
-    description: `Are you sure you want to delete the profile for User ${item.userId.split("_")[1]}? This action cannot be undone.`,
-    confirmText: "Delete",
-    variant: "destructive",
-    onClose: () => setDialogConfig(null),
-    onConfirm: () => executeDelete(item._id),
-  });
-};
+  const handleDeleteClick = (item: IJobProfile) => {
+    setDialogConfig({
+      isOpen: true,
+      itemId: item._id,
+      title: "Delete Profile",
+      description: `Are you sure you want to delete the profile for User ${item.userId.split("_")[1]}? This action cannot be undone.`,
+      confirmText: "Delete",
+      variant: "destructive",
+      onClose: () => setDialogConfig(null),
+      onConfirm: () => executeDelete(item._id),
+    });
+  };
 
-const handleStatusClick = (item: IJobProfile) => {
-  setDialogConfig({
-    isOpen: true,
-    itemId: item._id,
-    title: "Change Status",
-    description: `Are you sure you want to refresh/change the status for this profile?`,
-    confirmText: "Update Status",
-    variant: "default",
-    onClose: () => setDialogConfig(null),
-    onConfirm: () => executeStatusChange(item._id),
-  });
-};
+  const handleStatusClick = (item: IJobProfile) => {
+    setDialogConfig({
+      isOpen: true,
+      itemId: item._id,
+      title: "Change Status",
+      description: `Are you sure you want to change the status for this profile?`,
+      confirmText: "Update Status",
+      variant: "default",
+      onClose: () => setDialogConfig(null),
+      onConfirm: () => executeStatusChange(item._id, item.isActive ?? true),
+    });
+  };
 
   const executeDelete = async (id: string) => {
-  // Update state to show loading spinner in the modal
-  setDialogConfig((prev) => prev ? { ...prev, isLoading: true } : null);
-  
-  try {
-    // await axios.delete(`/api/profiles/${id}`);
-    await new Promise((resolve) => setTimeout(resolve, 1000)); // Mock API delay
-    
-    // Refresh table and close modal
-    fetchProfiles(); 
-    setDialogConfig(null);
-  } catch (error) {
-    console.error("Failed to delete", error);
-    setDialogConfig((prev) => prev ? { ...prev, isLoading: false } : null);
-  }
-};
+    // Update state to show loading spinner in the modal
+    setDialogConfig((prev) => (prev ? { ...prev, isLoading: true } : null));
 
-const executeStatusChange = async (id: string) => {
-  setDialogConfig((prev) => prev ? { ...prev, isLoading: true } : null);
-  
-  try {
-    // await axios.post(`/api/profiles/${id}/status`);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
-    fetchProfiles();
-    setDialogConfig(null);
-  } catch (error) {
-    console.error("Failed to update status", error);
-    setDialogConfig((prev) => prev ? { ...prev, isLoading: false } : null);
-  }
-};
+    try {
+      await api.delete(`/profiles/${id}`);
 
-  
+      // Refresh table and close modal
+      fetchProfiles();
+      setDialogConfig(null);
+    } catch (error) {
+      console.error("Failed to delete", error);
+      setDialogConfig((prev) => (prev ? { ...prev, isLoading: false } : null));
+    }
+  };
+
+  const executeStatusChange = async (id: string, currentStatus: boolean) => {
+    setDialogConfig((prev) => (prev ? { ...prev, isLoading: true } : null));
+
+    try {
+      await api.patch(`/profiles/${id}`, { isActive: !currentStatus });
+
+      fetchProfiles();
+      setDialogConfig(null);
+    } catch (error) {
+      console.error("Failed to update status", error);
+      setDialogConfig((prev) => (prev ? { ...prev, isLoading: false } : null));
+    }
+  };
+
   const handleFormSuccess = () => {
     setIsFormOpen(false);
     fetchProfiles();
@@ -147,20 +151,28 @@ const executeStatusChange = async (id: string) => {
   const fetchProfiles = useCallback(async () => {
     setIsLoading(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      setData([
-        {
-          _id: `prf_${Math.floor(Math.random() * 1000)}`,
-          userId: `usr_${Math.floor(Math.random() * 1000)}`,
-          resumeUrl: "https://example.com/resume.pdf",
-          targetRoles: currentQuery
-            ? [currentQuery, "Developer"]
-            : ["MERN Stack Developer"],
-          skills: ["React", "Node.js"],
-          updatedAt: new Date("2024-05-20"),
-        },
-      ]);
-      setTotalItems(45);
+      const response = await api.get("/profiles");
+      let profiles = response.data.data;
+      if (currentQuery) {
+        profiles = profiles.filter(
+          (p: any) =>
+            p.targetRoles.some((r: string) =>
+              r.toLowerCase().includes(currentQuery.toLowerCase()),
+            ) ||
+            p.skills.some((s: string) =>
+              s.toLowerCase().includes(currentQuery.toLowerCase()),
+            ),
+        );
+      }
+
+      // Parse dates since JSON doesn't keep Date objects
+      profiles = profiles.map((p: any) => ({
+        ...p,
+        updatedAt: new Date(p.updatedAt),
+      }));
+
+      setData(profiles);
+      setTotalItems(profiles.length);
     } catch (error) {
       console.error("Failed to fetch profiles:", error);
     } finally {
@@ -211,7 +223,7 @@ const executeStatusChange = async (id: string) => {
       render: (item) => (
         <div className="flex items-center justify-center space-x-1">
           <Button
-           onClick={() => handleOpenEdit(item)}
+            onClick={() => handleOpenEdit(item)}
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-blue-500 hover:bg-blue-500/10"
@@ -219,7 +231,7 @@ const executeStatusChange = async (id: string) => {
             <Edit className="h-4 w-4" />
           </Button>
           <Button
-          onClick={()=>handleDeleteClick(item)}
+            onClick={() => handleDeleteClick(item)}
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-red-500 hover:bg-red-500/10"
@@ -227,11 +239,11 @@ const executeStatusChange = async (id: string) => {
             <Trash2 className="h-4 w-4" />
           </Button>
           <Button
-          onClick={()=>handleStatusClick(item)}
+            onClick={() => handleStatusClick(item)}
             variant="ghost"
-            
             size="icon"
-            className="h-8 w-8 text-green-500 hover:bg-yellow-500/10"
+            className={`h-8 w-8 ${item.isActive ? "text-green-500 hover:bg-green-500/10" : "text-gray-500 hover:bg-gray-500/10"}`}
+            title={item.isActive ? "Deactivate" : "Activate"}
           >
             <RefreshCw className="h-4 w-4" />
           </Button>
@@ -239,18 +251,28 @@ const executeStatusChange = async (id: string) => {
       ),
     },
     {
+      key: "status",
+      header: "Status",
+      render: (item) => (
+        <span
+          className={`px-2 py-1 rounded-full text-[11px] font-semibold ${
+            item.isActive
+              ? "bg-green-500/10 text-green-500"
+              : "bg-gray-500/10 text-gray-500"
+          }`}
+        >
+          {item.isActive ? "Active" : "Inactive"}
+        </span>
+      ),
+    },
+    {
       key: "targetRoles",
       header: "Roles",
       render: (item) => (
         <div className="flex flex-wrap gap-1">
-          {item.targetRoles.map((role, idx) => (
-            <span
-              key={idx}
-              className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[11px] font-semibold"
-            >
-              {role}
-            </span>
-          ))}
+          <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[11px] font-semibold">
+            {item.targetRoles}
+          </span>
         </div>
       ),
     },
@@ -266,9 +288,15 @@ const executeStatusChange = async (id: string) => {
             </div>
           );
         }
+
+        const backendBaseUrl = import.meta.env.VITE_API_BASE_URL
+          ? import.meta.env.VITE_API_BASE_URL.replace("/api", "")
+          : "http://localhost:5000";
+        const fullUrl = `${backendBaseUrl}${item.resumeUrl}`;
+
         return (
           <a
-            href={item.resumeUrl}
+            href={fullUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center space-x-1.5 text-blue-500 hover:text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
@@ -423,17 +451,17 @@ const executeStatusChange = async (id: string) => {
         </div>
       )}
       {dialogConfig && (
-  <ConfirmDialog
-    isOpen={dialogConfig.isOpen}
-    title={dialogConfig.title}
-    description={dialogConfig.description}
-    confirmText={dialogConfig.confirmText}
-    variant={dialogConfig.variant}
-    isLoading={dialogConfig.isLoading}
-    onClose={dialogConfig.onClose}
-    onConfirm={dialogConfig.onConfirm}
-  />
-)}
+        <ConfirmDialog
+          isOpen={dialogConfig.isOpen}
+          title={dialogConfig.title}
+          description={dialogConfig.description}
+          confirmText={dialogConfig.confirmText}
+          variant={dialogConfig.variant}
+          isLoading={dialogConfig.isLoading}
+          onClose={dialogConfig.onClose}
+          onConfirm={dialogConfig.onConfirm}
+        />
+      )}
     </div>
   );
 }

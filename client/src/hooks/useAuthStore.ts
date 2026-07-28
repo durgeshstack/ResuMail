@@ -21,12 +21,23 @@ export const useAuthStore = create<AuthState>((set) => ({
   setUser: (user) => set({ user, isAuthenticated: true }),
   
 logout: async () => {
-    try {
-      await api.post("/auth/logout");
-    } catch (error) {
-      console.error("Backend logout cleanup failed:", error);
-    } finally {
-      set({ user: null, isAuthenticated: false });
-    }
-  },
+  const { user } = useAuthStore.getState();
+
+  if (!user) {
+    set({
+      user: null,
+      isAuthenticated: false,
+    });
+    return;
+  }
+
+  try {
+    await api.post("/auth/logout");
+  } finally {
+    set({
+      user: null,
+      isAuthenticated: false,
+    });
+  }
+},
 }));
